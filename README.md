@@ -33,7 +33,8 @@ Pick one: installing both gives you every skill twice. Run `/ask-albert` when yo
 
 Running Claude Code sessions well: what they wait on, what they cost, how to get back to them.
 
-- **[watch](./skills/agent-ops/watch/)** (model-invoked): Watch a Slack thread or channel, GitHub PR or Jira ticket from outside the session, and wake the session only when it really changes. A quiet check adds nothing to the session's context. macOS and the Claude desktop app.
+- **[watch](./skills/agent-ops/watch/)** (model-invoked): Watch Slack channels, mentions of you or your team anywhere, DMs, threads, GitHub PRs and Jira tickets from outside the session, and wake each session only when something it cares about changes. A quiet check adds nothing to any session's context. macOS and the Claude desktop app.
+- **[mentions-drafts](./skills/agent-ops/mentions-drafts/)** (model-invoked): Every Slack mention and DM becomes a reply draft in your voice, in the right thread. You send it; the session is not allowed to.
 - **[find-session](./skills/agent-ops/find-session/)** (model-invoked): Find a past Claude Code session by topic and get the exact command to resume it. Indexing and ranking run locally; only the final pick uses the model.
 - **[token-spend](./skills/agent-ops/token-spend/)** (model-invoked): What is eating your Claude Code tokens and cost: your local transcripts, deduped and priced, as one HTML report.
 - **[skill-cost](./skills/agent-ops/skill-cost/)** (model-invoked): Measure what a skill costs to run: headless runs across input variations, min, max and average USD, with runs that hit a permission wall thrown out.

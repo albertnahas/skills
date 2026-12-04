@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-04)
+
+- `watch`: the full engine, now developed here. Slack sources (channels, mentions of a user or team anywhere, DMs) with one-session routing by priority, `init` and `install` subcommands, `read-file` for attachments, and an inbox delivered on resume by a SessionStart hook. `install` runs a stable copy in `~/.claude/watch/bin`, so plugin updates do not break the job.
+- `mentions-drafts`: reply drafts for every mention and DM, in a session whose settings deny every send tool.
+
 ## 0.1.1 (2026-12-04)
 
 - `setup-albertnahas-skills`: quote its description, so strict YAML parsers and `npx skills` see it.

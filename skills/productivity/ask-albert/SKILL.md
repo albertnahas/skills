@@ -11,6 +11,7 @@ Before telling the user what a skill does, read its `SKILL.md` at `${CLAUDE_SKIL
 ## By situation
 
 - **Waiting on something outside the session** (a PR's CI, a reply in a Slack thread, a ticket moving): `watch`. It checks from a separate process and wakes the session only on a real change, so waiting costs the session nothing.
+- **Slack mentions and DMs piling up**: `watch` with a mentions source, plus `mentions-drafts` to turn each one into a reply draft you send yourself.
 - **Looking for an earlier session** ("where did I work on X"): `find-session`.
 - **Deciding whether a skill is worth running, or which model to run it on**: `skill-cost`. **Where the tokens go overall**: `token-spend`.
 - **Many long-lived sessions to keep track of** (desktop app): `senior-manager` routes work to the session that owns each area; each area's session runs `section-manager`.

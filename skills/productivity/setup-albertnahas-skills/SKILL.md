@@ -31,7 +31,7 @@ Ask whether the user wants standards injected at the start of every session and 
 
 ## 3. watch
 
-Only on macOS with the Claude desktop app. Ask whether to install the ticker; if yes, run `bash "${CLAUDE_PLUGIN_ROOT}/skills/agent-ops/watch/scripts/install.sh"` and say where `config.env` is.
+Only on macOS with the Claude desktop app. Ask whether to install the ticker. If yes, check first that `~/Library/LaunchAgents/com.claude.watch.plist` does not already run another copy (if it does, ask before replacing it), then follow "Set up" in the `watch` skill: `install`, then `init` with the user's own Slack id.
 
 ## 4. leverage-lens
 
