@@ -1,0 +1,57 @@
+{
+  "name": "albertnahas-skills",
+  "version": "0.1.0",
+  "description": "Albert Nahas's Claude Code setup in one plugin: skills for running agents, reviewing code and shipping work, plus opt-in hooks (stale-checkout guard, core values, self-check, eval loop).",
+  "author": {
+    "name": "Albert Nahas",
+    "url": "https://github.com/albertnahas"
+  },
+  "homepage": "https://github.com/albertnahas/skills",
+  "repository": "https://github.com/albertnahas/skills",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "hooks",
+    "agents",
+    "code-review",
+    "productivity",
+    "git"
+  ],
+  "skills": [
+    "./skills/agent-ops/watch",
+    "./skills/agent-ops/find-session",
+    "./skills/agent-ops/skill-cost",
+    "./skills/agent-ops/token-spend",
+    "./skills/agent-ops/session-managers/senior-manager",
+    "./skills/agent-ops/session-managers/section-manager",
+    "./skills/engineering/mob-review",
+    "./skills/engineering/fresh-eye",
+    "./skills/engineering/eval-rubric",
+    "./skills/productivity/leverage-lens",
+    "./skills/productivity/oss-launch",
+    "./skills/productivity/catch-up",
+    "./skills/productivity/ask-albert",
+    "./skills/productivity/setup-albertnahas-skills"
+  ],
+  "userConfig": {
+    "git_freshness": {
+      "type": "boolean",
+      "title": "git-freshness hook",
+      "description": "Warn, then block once, when the agent reads a git checkout that is behind origin.",
+      "default": false
+    },
+    "datetime": {
+      "type": "boolean",
+      "title": "Date and time hook",
+      "description": "Add the current date and time to every prompt.",
+      "default": false
+    },
+    "self_check": {
+      "type": "boolean",
+      "title": "self-check hook",
+      "description": "Put self-check in a prompt and a headless Haiku run checks the work before the session may stop.",
+      "default": false
+    }
+  }
+}

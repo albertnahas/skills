@@ -1,0 +1,17 @@
+{
+  "name": "albertnahas",
+  "owner": {
+    "name": "Albert Nahas",
+    "url": "https://github.com/albertnahas"
+  },
+  "description": "Albert Nahas's Claude Code skills as an installable plugin.",
+  "plugins": [
+    {
+      "name": "albertnahas-skills",
+      "source": "./",
+      "description": "Skills for running agents, reviewing code and shipping work.",
+      "category": "productivity",
+      "keywords": ["claude-code", "skills", "agents", "code-review", "productivity"]
+    }
+  ]
+}

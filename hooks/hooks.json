@@ -1,0 +1,25 @@
+{
+  "description": "Opt-in hooks: git-freshness, datetime and self-check do nothing until switched on in the plugin config (/albertnahas-skills:setup). core-values and eval-loop act only when their own config or loop exists; the senior-manager module only in a session titled \"Senior manager\".",
+  "modules": ["./session-managers/register.ts"],
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Read|Edit|Write|Grep|Glob|NotebookEdit|Bash", "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/git-freshness/git-freshness.sh\"", "timeout": 10 } ] }
+    ],
+    "SessionStart": [
+      { "matcher": "*", "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/core-values/inject-values.sh\"", "timeout": 10 } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [
+        { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/core-values/inject-reminder.sh\"", "timeout": 5 },
+        { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/datetime/inject-datetime.sh\"", "timeout": 5 },
+        { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/self-check/capture-prompt.sh\"", "timeout": 5 }
+      ] }
+    ],
+    "Stop": [
+      { "hooks": [
+        { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/eval-loop/eval-stop-hook.sh\"", "timeout": 10 },
+        { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/self-check/verify-on-stop.sh\"", "timeout": 150 }
+      ] }
+    ]
+  }
+}
