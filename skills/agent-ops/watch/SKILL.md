@@ -49,6 +49,8 @@ $W add-source mentions --mentions <my user id> --dms --no-bots --track-mine ever
 # one thread, PR or ticket
 $W add '<slack thread link | PR url | JIRA-KEY>' --session-id <id> --session-name '<title>' [--until YYYY-MM-DD]
 $W list        # sources, thread counts, inboxes
+$W pause <id>  # stop fetching for it (costs nothing), keep its threads and cursor
+$W resume <id> # fetch again, skipping what came in while paused; --catch-up delivers that instead
 $W rm <id>     # removes the source and its state
 ```
 

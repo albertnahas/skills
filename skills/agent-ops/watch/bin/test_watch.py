@@ -157,6 +157,33 @@ def test_log_keeps_recent_lines_only():
     assert [json.loads(l)["line"] for l in log.read_text().splitlines()] == ["new"]
 
 
+def test_pause_skips_fetch_and_resume_skips_or_catches_up():
+    import io, sys
+    W.write_json(W.CONFIG, {"me": ME, "slack_domain": "x.slack.com"})
+    cfg, st = mentions()
+    W.save(cfg, {**st, "seen": [], "cursor": ts(0)})
+    args = type("A", (), {"id": "mentions", "catch_up": False})
+    W.cmd_pause(args)
+    fetched = []
+    W.check_slack = lambda sources, *a: fetched.append([s["id"] for s, _ in sources]) or {}
+    os.environ.update(WATCH_DAYS="", WATCH_HOURS="")
+    sys.stdout = io.StringIO()
+    W.cmd_tick(None)
+    W.cmd_list(None)
+    listed, sys.stdout = sys.stdout.getvalue(), sys.__stdout__
+    assert fetched == [] and "PAUSED" in listed  # a paused source costs no fetch
+    W.cmd_resume(args)
+    st_now = W.read_json(W.STATES / "mentions.json", {})
+    assert float(st_now["cursor"]) > time.time() - 5 and st_now["threads"] == st["threads"]  # backlog skipped, threads kept
+    W.cmd_pause(args)
+    W.save(W.read_json(W.SOURCES / "mentions.json", {}), {**st_now, "cursor": ts(0)})
+    args.catch_up = True
+    W.cmd_resume(args)
+    assert W.read_json(W.STATES / "mentions.json", {})["cursor"] == ts(0)  # catch-up keeps the old cursor
+    assert "paused" not in W.read_json(W.SOURCES / "mentions.json", {})
+    W.remove("mentions")
+
+
 def test_clip_strips_markup_keeps_words():
     assert W.clip("> *Who?*\n> <!subteam^S1> :cat2: <https://a|link> acme_ui") == "Who? link acme_ui"
 

@@ -580,12 +580,36 @@ def cmd_list(a):
         q = s["query"]
         extra = (f"channels={q['channels']} mentions={q['mentions']} dms={q['dms']} threads={len(st.get('threads', {}))}"
                  if s["type"] == "slack" else json.dumps(st.get("last_seen")))
-        print(f"{s['id']}  {s['type']}  p{s['priority']}  -> {s['target']['session_name']}  {extra}"
+        print(f"{s['id']}  {s['type']}  {'PAUSED  ' if s.get('paused') else ''}p{s['priority']}  -> {s['target']['session_name']}  {extra}"
               + (f"  schedule={s['schedule']}" if s.get("schedule") else "")
               + (f"  until {s['expires_at']}" if s.get("expires_at") else ""))
     for p in sorted(INBOX.glob("*.jsonl")):
         print(f"inbox {p.stem}: {len(p.read_text().splitlines())} undelivered")
     print(f"{len(items)} source(s)")
+
+
+def cmd_pause(a):
+    """Stop fetching for a source; its config, cursor and tracked threads stay."""
+    with locked():
+        s = json.loads((SOURCES / f"{a.id}.json").read_text())
+        s["paused"] = True
+        write_json(SOURCES / f"{a.id}.json", s)
+    print(f"paused {a.id}")
+
+
+def cmd_resume(a):
+    """Fetch again. By default skip what arrived while paused (cursor to now); --catch-up delivers it instead."""
+    with locked():
+        s = json.loads((SOURCES / f"{a.id}.json").read_text())
+        st = read_json(STATES / f"{a.id}.json", {})
+        s.pop("paused", None)
+        if not a.catch_up:
+            if s["type"] == "slack":
+                st["cursor"] = st["since"] = f"{time.time():.6f}"
+            else:
+                st["last_seen"] = (check_github if s["type"] == "github-pr" else check_jira)(s["query"], {})[0]
+        save(s, st)
+    print(f"resumed {a.id}" + (" with catch-up" if a.catch_up else ", skipping what came in while paused"))
 
 
 def cmd_rm(a):
@@ -604,7 +628,8 @@ def cmd_tick(a):
         items = load()
         tick = {"at": iso(), "sources": len(items), "changes": 0, "errors": [], "llm": []}
         expired = {s["id"] for s, _ in items if s.get("expires_at") and datetime.fromisoformat(s["expires_at"]) < now()}
-        live = [(s, st) for s, st in items if s["id"] not in expired and active(s.get("schedule"))]
+        live = [(s, st) for s, st in items
+                if s["id"] not in expired and not s.get("paused") and active(s.get("schedule"))]
         results = {}  # id -> (lines, new last_seen | None, finished) | Exception
         for s, st in live:
             if s["type"] in ("github-pr", "jira-ticket"):
@@ -769,6 +794,11 @@ def main():
     sub.add_parser("list")
     p = sub.add_parser("rm")
     p.add_argument("id")
+    p = sub.add_parser("pause", help="stop fetching for a source, keep its threads and cursor")
+    p.add_argument("id")
+    p = sub.add_parser("resume", help="fetch again; skips what came in while paused unless --catch-up")
+    p.add_argument("id")
+    p.add_argument("--catch-up", action="store_true", help="deliver what arrived while paused")
     sub.add_parser("tick")
     p = sub.add_parser("inbox")
     p.add_argument("--session-id")
@@ -781,7 +811,7 @@ def main():
     p.add_argument("--hours", default="9-19", help="start-end hour; empty = all day")
     sub.add_parser("uninstall")
     a = ap.parse_args()
-    {"init": cmd_init, "add": cmd_add, "add-source": cmd_add_source, "list": cmd_list, "rm": cmd_rm,
+    {"init": cmd_init, "add": cmd_add, "add-source": cmd_add_source, "list": cmd_list, "rm": cmd_rm, "pause": cmd_pause, "resume": cmd_resume,
      "tick": cmd_tick, "inbox": cmd_inbox, "read-file": cmd_read_file, "install": cmd_install,
      "uninstall": cmd_uninstall}[a.cmd](a)
 

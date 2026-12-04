@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-04)
+
+- `watch`: `pause <id>` and `resume <id>`. A paused source keeps its threads and cursor and costs nothing per tick; `resume` skips what came in while paused unless `--catch-up`. `list` shows PAUSED.
+
 ## 0.2.1 (2026-12-04)
 
 - `watch`: a delivered message carries at most 10 earlier undelivered items, and the rest stay in the inbox; `--exclude-channels`; `events.log` and `ticks.jsonl` keep 7 days and at most 2 MB; SKILL.md rewritten for the current design.
