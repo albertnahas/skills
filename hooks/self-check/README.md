@@ -1,6 +1,6 @@
 # Self-Check Hook System
 
-Agent checker pattern for Claude Code, when you include **"self-check"** in your prompt, a verification agent automatically validates the output before the session ends.
+Agent checker pattern for Claude Code: when you include **"self-check"** in your prompt, a verification agent automatically validates the output before the session ends.
 
 ## How it works
 
@@ -45,17 +45,9 @@ Build the notification system with real-time updates. self-check
 
 ## Configuration
 
-In `~/.claude/settings.json`, the hooks are registered under:
-- `UserPromptSubmit` → `capture-prompt.sh`
-- `Stop` → `verify-on-stop.sh`
+Off until switched on: run `/albertnahas-skills:setup-albertnahas-skills` and choose **self-check**. The plugin registers `capture-prompt.sh` on UserPromptSubmit and `verify-on-stop.sh` on Stop. State lives in the plugin data folder (`$CLAUDE_PLUGIN_DATA/self-check/`) and is cleaned after 2 hours. The 120 s limit applies where `timeout` or Homebrew's `gtimeout` exists; stock macOS runs the verifier without one. The verifier's own headless run never self-checks.
 
-## Files
+## Known limits
 
-```
-~/.claude/hooks/self-check/
-├── capture-prompt.sh     # Detects keyword, saves state
-├── verify-on-stop.sh     # Runs verification agent on Stop
-├── state/                # Session state files (auto-cleaned)
-│   └── {session_hash}.json
-└── README.md
-```
+- The keyword is matched anywhere in a submitted prompt, including text that reaches the session as a prompt from somewhere else (a pasted log, a message from another session). Such a turn gets verified too. Write the keyword only when you mean it.
+- One Haiku call per checked turn, two at most.

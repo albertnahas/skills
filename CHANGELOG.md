@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-04)
+
+- `setup-albertnahas-skills`: quote its description, so strict YAML parsers and `npx skills` see it.
+- self-check README: describe the plugin wiring and its known limits.
+- READMEs for `eval-rubric` and `setup-albertnahas-skills`.
+
 ## 0.1.0 (2026-12-04)
 
 First public release, one plugin for the whole setup.

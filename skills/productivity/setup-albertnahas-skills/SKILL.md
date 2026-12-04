@@ -1,6 +1,6 @@
 ---
 name: setup-albertnahas-skills
-description: Set up this plugin once: choose which hooks to switch on, pick core values, install the watch ticker, and turn off any older standalone copies of these tools.
+description: "Set up this plugin once. Choose which hooks to switch on, pick core values, install the watch ticker, and turn off any older standalone copies of these tools."
 disable-model-invocation: true
 ---
 
