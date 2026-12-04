@@ -31,7 +31,7 @@ It also arrives as `watch.py inbox` output when the session resumes.
 2. For each item (a DM, a mention, or N new replies), open its permalink with the Slack read tools to get the thread.
 3. Skip it when no reply is needed: an FYI, a thank-you, a bot, or a thread the user already answered.
 4. If an item lists `[file … id=F…]` and the reply depends on it, run `python3 ~/.claude/watch/bin/watch.py read-file <id>` for a short description. Screenshots can show personal data, so only when needed.
-5. Write the reply in the user's voice (their voice skill, when one is installed): short, plain words, no em dashes.
+5. Write the reply in the user's voice. If the available skills list has a voice or writing-style skill (for example `my-voice`, often namespaced as `<plugin>:my-voice`), call the Skill tool with its exact listed name; plugin skills do not resolve by bare name. Otherwise: short, plain words, no em dashes.
 6. Save it with `slack_send_message_draft` in the same channel and thread (`thread_ts` = the thread's parent). Never call `slack_send_message`, `slack_schedule_message` or `slack_add_reaction`.
 7. Reply in the session with one line per draft: where, and the first words of the draft.
 

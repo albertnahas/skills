@@ -42,6 +42,9 @@ PATH = f"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:{HOME}/.local/bin"
 
 ERROR_STREAK_ALERT = 3      # failed checks in a row before one alert
 INBOX_RETRY_S = 1800        # how often to retry delivering an inbox with no new changes
+INBOX_CARRY = 10            # inbox entries carried per delivered message; the rest stay for the next one
+LOG_KEEP_S = 7 * 86400      # events.log / ticks.jsonl keep 7 days (they hold message snippets)
+LOG_MAX_BYTES = 2_000_000   # and never more than this
 OVERLAP_S = 300             # each Slack search re-reads the last 5 min (search indexing lag)
 MAX_LOOKBACK_S = 16 * 3600  # a longer gap is flagged, not read, so a read can never grow too big to succeed
 MAX_MESSAGES = 100          # 5 search pages of 20
@@ -75,6 +78,19 @@ def append(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as f:
         f.write(json.dumps(obj) + "\n")
+
+
+def prune_log(path):
+    """Keep LOG_KEEP_S of history and at most LOG_MAX_BYTES (the newest lines win)."""
+    if not path.exists():
+        return
+    cutoff, keep, size = iso(datetime.fromtimestamp(time.time() - LOG_KEEP_S, timezone.utc)), [], 0
+    for line in reversed(path.read_text().splitlines()):
+        size += len(line) + 1
+        if size > LOG_MAX_BYTES or json.loads(line).get("at", "") < cutoff:
+            break
+        keep.append(line)
+    path.write_text("".join(l + "\n" for l in reversed(keep)))
 
 
 def config():
@@ -450,14 +466,19 @@ def deliver(target, blocks, tick, targets_state):
         return None
     targets_state[sid] = time.time()
     msg = "[watch] " + "\n".join(blocks)
-    if pending:
-        msg += f"\n[watch] {len(pending)} earlier undelivered:\n" + "\n".join(e["text"] for e in pending)
+    carry, rest = pending[:INBOX_CARRY], pending[INBOX_CARRY:]
+    if carry:
+        msg += f"\n[watch] {len(carry)} earlier undelivered:\n" + "\n".join(e["text"] for e in carry)
+    if rest:
+        msg += f"\n[watch] {len(rest)} more waiting: run `watch.py inbox --session-id {sid}`"
     sent = False
     if not rec_.get("isArchived"):
         sent, rec = send(title, msg)
         tick["llm"].append({"kind": "notify", "sent": sent, **rec})
     if sent:
         inbox_path(sid).unlink(missing_ok=True)
+        for e in rest:
+            append(inbox_path(sid), e)
         return "session"
     if not pending:  # first undelivered item for this session: one banner, not one per tick
         subprocess.run(["/usr/bin/osascript", "-e",
@@ -522,6 +543,7 @@ def cmd_add_source(a):
         dd = yaml.safe_load(Path(a.from_devduty_config).expanduser().read_text())
         channels += [c["id"] for c in dd["channels"]]
         mentions.append(dd["slack"]["dev_duty_subteam_id"])
+    channels = [c for c in channels if c not in (a.exclude_channels or "").split(",")]
     s = new_source(a, a.id, "slack", slack_query(a, channels=sorted(set(channels)), mentions=sorted(set(mentions)),
                                                   dms=a.dms, track_mine=a.track_mine, include_bots=not a.no_bots))
     st = {"since": f"{time.time():.6f}", "threads": seed_threads(s["query"], me) if channels or mentions else {}}
@@ -645,6 +667,8 @@ def cmd_tick(a):
     tick["secs"] = round(time.time() - t0, 1)
     tick["cost"] = round(sum(x.get("cost") or 0 for x in tick["llm"]), 5)
     append(TICKS, tick)
+    for log in (EVENTS, TICKS):
+        prune_log(log)
     print(json.dumps(tick))
 
 
@@ -740,6 +764,7 @@ def main():
             p.add_argument("--no-bots", action="store_true", help="ignore bot posts (Jira, Calendar DMs)")
             p.add_argument("--days", help="this source's own days, ISO weekdays")
             p.add_argument("--hours", help="this source's own hours, start-end")
+            p.add_argument("--exclude-channels", help="comma-separated channel ids to leave out (e.g. a noisy alerts channel)")
             p.add_argument("--from-devduty-config", help="team devduty config.yaml: adds its channels and duty handle")
     sub.add_parser("list")
     p = sub.add_parser("rm")

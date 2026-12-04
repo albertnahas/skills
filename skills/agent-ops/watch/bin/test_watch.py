@@ -139,6 +139,24 @@ def test_undelivered_goes_to_inbox_then_rides_along_and_hook_drains_it():
     assert "third" in json.loads(out.getvalue())["hookSpecificOutput"]["additionalContext"]
 
 
+def test_inbox_carry_is_capped():
+    sent = []
+    W.send = lambda title, m: (sent.append(m) or True, {"cost": 0})
+    for i in range(W.INBOX_CARRY + 3):
+        W.append(W.inbox_path("local_y"), {"at": "t", "text": f"old{i}"})
+    W.deliver({"session_id": "local_y", "session_name": "y"}, ["new"], {"llm": [], "errors": []}, {})
+    assert f"old{W.INBOX_CARRY - 1}" in sent[0] and f"old{W.INBOX_CARRY}" not in sent[0] and "3 more waiting" in sent[0]
+    assert len(W.read_inbox("local_y")) == 3
+
+
+def test_log_keeps_recent_lines_only():
+    log = W.DIR / "events-test.log"
+    W.append(log, {"at": W.iso(W.datetime.fromtimestamp(time.time() - 8 * 86400, W.timezone.utc)), "line": "old"})
+    W.append(log, {"at": W.iso(), "line": "new"})
+    W.prune_log(log)
+    assert [json.loads(l)["line"] for l in log.read_text().splitlines()] == ["new"]
+
+
 def test_clip_strips_markup_keeps_words():
     assert W.clip("> *Who?*\n> <!subteam^S1> :cat2: <https://a|link> acme_ui") == "Who? link acme_ui"
 

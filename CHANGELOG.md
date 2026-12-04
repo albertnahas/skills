@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-04)
+
+- `watch`: a delivered message carries at most 10 earlier undelivered items, and the rest stay in the inbox; `--exclude-channels`; `events.log` and `ticks.jsonl` keep 7 days and at most 2 MB; SKILL.md rewritten for the current design.
+- `mentions-drafts`: find the voice skill by its listed name, since plugin skills do not resolve by bare name.
+
 ## 0.2.0 (2026-12-04)
 
 - `watch`: the full engine, now developed here. Slack sources (channels, mentions of a user or team anywhere, DMs) with one-session routing by priority, `init` and `install` subcommands, `read-file` for attachments, and an inbox delivered on resume by a SessionStart hook. `install` runs a stable copy in `~/.claude/watch/bin`, so plugin updates do not break the job.
