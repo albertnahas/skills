@@ -33,6 +33,8 @@ If nothing passes, say nothing. Silence is the default; a nudge on every task be
 
 | Signal in the work just done | Leverage move |
 |---|---|
+| Hard work done once that every consumer would otherwise repeat (a script, doc, template, fix) | Do it upstream and estimate minutes saved per consumer times consumers |
+| Output that agents or tools read (CLI, doc, tool result, prompt) is verbose or unstructured | Shorten and structure it so every consuming agent spends fewer tokens |
 | Fixed something others will hit (setup trap, flaky CI, tool gotcha) | One message in the team channel, or a line in the repo's agent docs |
 | Did the same manual sequence a third time | Turn it into a skill, script or hook |
 | Built a personal tool that already works | Publish it: plugin marketplace, repo, or a 2-minute demo |
