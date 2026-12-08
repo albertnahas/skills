@@ -1,6 +1,6 @@
 {
   "name": "albertnahas-skills",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Albert Nahas's Claude Code setup in one plugin: skills for running agents, reviewing code and shipping work, plus opt-in hooks (stale-checkout guard, core values, self-check, eval loop).",
   "author": {
     "name": "Albert Nahas",
@@ -26,6 +26,7 @@
     "./skills/agent-ops/token-spend",
     "./skills/agent-ops/session-managers/senior-manager",
     "./skills/agent-ops/session-managers/section-manager",
+    "./skills/agent-ops/session-managers/archive-finished",
     "./skills/engineering/mob-review",
     "./skills/engineering/fresh-eye",
     "./skills/engineering/eval-rubric",

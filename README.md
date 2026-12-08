@@ -38,7 +38,7 @@ Running Claude Code sessions well: what they wait on, what they cost, how to get
 - **[find-session](./skills/agent-ops/find-session/)** (model-invoked): Find a past Claude Code session by topic and get the exact command to resume it. Indexing and ranking run locally; only the final pick uses the model.
 - **[token-spend](./skills/agent-ops/token-spend/)** (model-invoked): What is eating your Claude Code tokens and cost: your local transcripts, deduped and priced, as one HTML report.
 - **[skill-cost](./skills/agent-ops/skill-cost/)** (model-invoked): Measure what a skill costs to run: headless runs across input variations, min, max and average USD, with runs that hit a permission wall thrown out.
-- **[senior-manager and section-manager](./skills/agent-ops/session-managers/)** (model-invoked): One session routes your requests to the long-lived session that owns each area, keeps the sidebar filed and archives what is done. Claude desktop app.
+- **[senior-manager, section-manager and archive-finished](./skills/agent-ops/session-managers/)** (model-invoked): One session routes your requests to the long-lived session that owns each area, keeps the sidebar filed and archives what is done; `archive-finished` sweeps every session from anywhere and archives the finished ones. Claude desktop app.
 
 ### Engineering
 

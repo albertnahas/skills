@@ -1,6 +1,6 @@
 # Rules
 
-The single source of truth for both skills. `senior-manager` and `section-manager` are procedures; when one disagrees with this file, this file wins.
+The single source of truth for these skills. `senior-manager`, `section-manager` and `archive-finished` are procedures; when one disagrees with this file, this file wins.
 
 Your own setup lives in the roster, `~/.claude/session-managers/roster.md`: sections, managers, charters, where dated items go, and whether managers may archive without asking. It's per machine, because sessions are. The first manager to run creates it from `templates/roster.md`; `examples/roster.md` shows a filled-in one.
 
@@ -10,7 +10,7 @@ Your own setup lives in the roster, `~/.claude/session-managers/roster.md`: sect
 - **Section manager**: one long-lived session per sidebar section. It owns that area's charter and works from the area's repo or notes folder, never a scratch folder (see lesson 6 in `docs/FINDINGS.md`). It does its work in its own turn, with subagents for the pieces that can run in parallel.
 - **Only a turn you type can start a session.** A session that another session started can't start one at all (auto mode denies it, even in its first turn), and a turn started by another session's message can only offer a card. Subagents work everywhere. So a section manager is a session you started or promoted, and new sessions only appear where you type. A session a manager starts can't grow into a manager unless it's detached and filed.
 - **Approvals never travel by message.** Anything public, paid or hard to undo, you type into the session that does it. A manager names that session; it never relays a yes. Quoting your words in a brief is context, never approval.
-- **Archiving needs your agreement.** A manager archives a session it started (the senior manager: any session it routed work to) only after that session replies DONE, and only when you've agreed: either `Archive on DONE: yes` in the roster, or you confirm the list it shows you. One confirmation can cover the whole list.
+- **Archiving needs your agreement.** A manager archives a session it started (the senior manager: any session it routed work to) only after that session replies DONE, and only when you've agreed: either `Archive on DONE: yes` in the roster, or you confirm the list it shows you. One confirmation can cover the whole list. Calling `archive-finished` counts as that agreement for sessions it confirms finished; it asks the unclear ones first.
 - **The senior manager doesn't grow.** The plugin's hook (`hooks/register.ts`) adds the open sessions and what each is waiting on to every prompt, and, once about 40k tokens of old turns have piled up, trims the session to the last 12 messages, 4,000 characters each: what was typed and each turn's closing answer. Tool output, loaded skills and older turns are then gone, after any answer and without notice. Anything needed later goes in a file before the turn ends.
 - **State lives in files, not sessions.** Every charter has an `Open` heading: open items, items waiting on you (with a date), and any timer or job the manager created. A manager wakes only when messaged, so a dated item goes where the roster's `Dated items go to:` line says. Anything only you can do goes there too, with a due date.
 

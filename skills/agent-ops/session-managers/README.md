@@ -36,6 +36,14 @@ From then on, ask it for things ("have the blog session draft the launch post") 
 /albertnahas-skills:section-manager blog
 ```
 
+To tidy up from any session, manager or not:
+
+```
+/albertnahas-skills:archive-finished
+```
+
+It checks every open session, archives the ones that are clearly finished (final report sent, PR merged or closed, nothing waiting on you), asks the unclear ones whether they're done, and leaves the rest with a reason. Running it is your agreement to archive what it confirms finished.
+
 The senior manager doesn't grow. A small hook gives it a fresh list of your open sessions with every message, and once about 40k tokens of old turns have piled up, trims its context to the last 12 messages, 4,000 characters each. The trim makes no model call and waits while a subagent is running. It isn't free: the next message re-caches your instructions and skills, which is why it doesn't trim after every answer. It's on in any session titled exactly "Senior manager" and nowhere else, so don't give that title to a session whose history you need. Your other sessions' titles, folders and status lines become part of the manager's prompts, so they go to the model like anything else you send it. It reads the desktop app's own session files on macOS, an undocumented format that an update may change; if it can't read them, the manager works as before and just isn't trimmed.
 
 The roster holds your setup: which sections exist, who manages each one, and where each area's charter is. See [examples/roster.md](examples/roster.md). To remove everything, uninstall the plugin and delete `~/.claude/session-managers/`. Sections and session titles stay as they are.

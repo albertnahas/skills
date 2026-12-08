@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 (2026-12-08)
+
+- `archive-finished`: new skill. From any desktop session, it checks every open session, archives the finished ones, asks the unclear ones whether they're done, and leaves the rest with a reason. Running it is your agreement to archive what it confirms finished.
+- `leverage-lens`: upstream-work and consumer-token patterns.
+
 ## 0.2.2 (2026-12-04)
 
 - `watch`: `pause <id>` and `resume <id>`. A paused source keeps its threads and cursor and costs nothing per tick; `resume` skips what came in while paused unless `--catch-up`. `list` shows PAUSED.
