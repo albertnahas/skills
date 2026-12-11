@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 (2026-12-11)
+
+- `session-managers`: a relayed status is dated from its session's last turn, so a relative deadline in it ("tonight") is checked against today before it's passed on; managers write absolute dates.
+
 ## 0.2.3 (2026-12-08)
 
 - `archive-finished`: new skill. From any desktop session, it checks every open session, archives the finished ones, asks the unclear ones whether they're done, and leaves the rest with a reason. Running it is your agreement to archive what it confirms finished.
