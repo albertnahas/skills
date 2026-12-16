@@ -57,12 +57,20 @@
     return lo;
   };
 
-  const scrollTo = (i) => blocks[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
+  // One absolute target per change: a new call retargets any scroll still in flight instead of
+  // measuring from a viewport that has not moved yet. Far jumps land instantly rather than racing past the page.
+  const centre = (i) => {
+    const r = blocks[i]?.getBoundingClientRect();
+    if (!r) return;
+    const top = scrollY + r.top - Math.max(80, (innerHeight - r.height) / 2);
+    scrollTo({ top, behavior: Math.abs(top - scrollY) > innerHeight ? "instant" : "smooth" });
+  };
 
   const setFollow = (on) => {
+    if (on === follow) return;
     follow = on;
     $("follow").style.display = on ? "none" : "";
-    if (on) scrollTo(current);
+    if (on) centre(current);
   };
 
   const highlight = (i) => {
@@ -70,15 +78,16 @@
     blocks[current]?.classList.remove("wt-on");
     current = i;
     blocks[i]?.classList.add("wt-on");
-    if (follow) scrollTo(i);
+    if (follow) centre(i);
   };
 
-  const jump = (i) => {
-    i = Math.max(0, Math.min(cues.length - 1, i));
-    audio.currentTime = cues[i].start;
+  // Highlight first, then follow: exactly one scroll per jump, always to the new paragraph.
+  const seek = (t) => {
+    audio.currentTime = t;
+    highlight(indexAt(t));
     setFollow(true);
-    highlight(i);
   };
+  const jump = (i) => seek(cues[Math.max(0, Math.min(cues.length - 1, i))].start);
 
   const setRate = (r) => {
     audio.playbackRate = r;
@@ -112,10 +121,7 @@
   $("next").onclick = () => jump(current + 1);
   $("speed").onclick = () => setRate(SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length]);
   $("follow").onclick = () => setFollow(true);
-  $("seek").oninput = (e) => {
-    audio.currentTime = (e.target.value / 1000) * audio.duration;
-    setFollow(true);
-  };
+  $("seek").oninput = (e) => seek((e.target.value / 1000) * audio.duration);
   setRate(audio.playbackRate);
 
   // Reading ahead by hand stops the auto-scroll until Follow (or a jump) brings it back.

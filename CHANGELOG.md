@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 (2026-12-16)
+
+- `article-walkthrough`: auto-scroll always lands on the narrated paragraph. A jump scrolls once, to the new paragraph, retargeting any scroll still in flight; far jumps land instantly.
+
 ## 0.2.5 (2026-12-16)
 
 - `article-walkthrough`: new skill. An article URL becomes the same page, narrated locally by Kokoro, with the current paragraph highlighted, auto-scroll, previous/next paragraph, speed and click-to-jump. One command, no model tokens per article.
