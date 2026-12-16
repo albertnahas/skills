@@ -64,8 +64,11 @@ window.__walkthroughExtract = () => {
   const leaves = picked.filter((el) => !picked.some((o) => o !== el && el.contains(o)));
 
   const segments = [];
+  // Back matter (references, footnotes) is for looking up, not listening to: narration ends there.
+  const END = /^(references|bibliography|works cited|citations|(data )?sources|footnotes|endnotes|notes)$/i;
   for (const el of leaves) {
-    const text = spoken(el);
+    const text = spoken(el).replace(/https?:\/\/\S+/g, "").trim();
+    if (/^H\d$/.test(el.tagName) && END.test(text)) break;
     if (!/[a-z0-9]/i.test(text) || text === segments.at(-1)?.text) continue;
     el.dataset.wt = segments.length;
     segments.push({ id: segments.length, kind: /^H\d$/.test(el.tagName) ? "heading" : "text", text });
