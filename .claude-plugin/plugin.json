@@ -1,6 +1,6 @@
 {
   "name": "albertnahas-skills",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Albert Nahas's Claude Code setup in one plugin: skills for running agents, reviewing code and shipping work, plus opt-in hooks (stale-checkout guard, core values, self-check, eval loop).",
   "author": {
     "name": "Albert Nahas",
@@ -33,6 +33,7 @@
     "./skills/productivity/leverage-lens",
     "./skills/productivity/oss-launch",
     "./skills/productivity/catch-up",
+    "./skills/productivity/article-walkthrough",
     "./skills/productivity/ask-albert",
     "./skills/productivity/setup-albertnahas-skills"
   ],

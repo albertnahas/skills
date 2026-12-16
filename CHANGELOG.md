@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 (2026-12-16)
+
+- `article-walkthrough`: new skill. An article URL becomes the same page, narrated locally by Kokoro, with the current paragraph highlighted, auto-scroll, previous/next paragraph, speed and click-to-jump. One command, no model tokens per article.
+
 ## 0.2.4 (2026-12-11)
 
 - `session-managers`: a relayed status is dated from its session's last turn, so a relative deadline in it ("tonight") is checked against today before it's passed on; managers write absolute dates.

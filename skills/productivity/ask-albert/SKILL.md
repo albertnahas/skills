@@ -19,6 +19,7 @@ Before telling the user what a skill does, read its `SKILL.md` at `${CLAUDE_SKIL
 - **Output that must clear a quality bar** (a plan, a report, copy): `/eval-loop` scores it against a rubric and iterates.
 - **Reviewing a pull request with someone, or wanting to understand one**: `mob-review`.
 - **Back from time off, or picking up a topic others moved**: `catch-up`.
+- **An article to get through, eyes or ears**: `article-walkthrough` turns the link into a narrated, auto-scrolling page.
 - **Finished a task**: `leverage-lens` checks whether it holds a cheap win worth sharing. Add it to `CLAUDE.md` to run it every time.
 - **A local tool that works and others could use**: `oss-launch`.
 

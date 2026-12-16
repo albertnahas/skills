@@ -1,0 +1,147 @@
+// Narration player injected into the captured page. Data: #wt-data {title, url, cues:[{id,start,end}]}.
+(() => {
+  const { url, cues } = JSON.parse(document.getElementById("wt-data").textContent);
+  const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5];
+  const store = `walkthrough:${url}`;
+  const saved = JSON.parse(localStorage.getItem(store) || "{}");
+  const audio = new Audio("audio.mp3");
+  audio.preload = "auto";
+  audio.playbackRate = saved.rate || 1;
+  const blocks = cues.map((c) => document.querySelector(`[data-wt="${c.id}"]`));
+  let current = -1;
+  let follow = true;
+
+  const page = document.createElement("style");
+  page.textContent = `
+    [data-wt] { cursor: pointer; border-radius: 4px; transition: background-color .25s, box-shadow .25s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    [data-wt]:hover { background-color: rgba(255, 196, 0, .08) !important; }
+    [data-wt].wt-on { background-color: rgba(255, 196, 0, .22) !important; box-shadow: 0 0 0 6px rgba(255, 196, 0, .22) !important; }
+    .wt-run.wt-on { box-shadow: none !important; }
+    body { padding-bottom: 96px !important; }`;
+  document.head.append(page);
+
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483647";
+  const ui = host.attachShadow({ mode: "open" });
+  ui.innerHTML = `
+    <style>
+      .bar { display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px;
+        background:rgba(20,20,22,.92); color:#fff; font:13px/1 -apple-system,system-ui,sans-serif;
+        box-shadow:0 8px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); user-select:none; }
+      button { all:unset; cursor:pointer; padding:6px 9px; border-radius:999px; font-size:14px; }
+      button:hover { background:rgba(255,255,255,.12); }
+      #play { font-size:18px; width:22px; text-align:center; }
+      #follow { font-size:12px; background:#ffc400; color:#000; display:none; }
+      input { width:180px; accent-color:#ffc400; cursor:pointer; }
+      .t { font-variant-numeric:tabular-nums; opacity:.8; min-width:86px; text-align:center; }
+    </style>
+    <div class="bar">
+      <button id="prev" title="Previous paragraph (←)">⏮</button>
+      <button id="play" title="Play / pause (space)">▶</button>
+      <button id="next" title="Next paragraph (→)">⏭</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
+      <span class="t" id="time">0:00 / 0:00</span>
+      <button id="speed" title="Speed ([ and ])">1×</button>
+      <button id="follow" title="Scroll back to the narration (f)">Follow</button>
+    </div>`;
+  document.body.append(host);
+  const $ = (id) => ui.getElementById(id);
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  const indexAt = (t) => {
+    let lo = 0, hi = cues.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      cues[mid].start <= t ? (lo = mid) : (hi = mid - 1);
+    }
+    return lo;
+  };
+
+  const scrollTo = (i) => blocks[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const setFollow = (on) => {
+    follow = on;
+    $("follow").style.display = on ? "none" : "";
+    if (on) scrollTo(current);
+  };
+
+  const highlight = (i) => {
+    if (i === current) return;
+    blocks[current]?.classList.remove("wt-on");
+    current = i;
+    blocks[i]?.classList.add("wt-on");
+    if (follow) scrollTo(i);
+  };
+
+  const jump = (i) => {
+    i = Math.max(0, Math.min(cues.length - 1, i));
+    audio.currentTime = cues[i].start;
+    setFollow(true);
+    highlight(i);
+  };
+
+  const setRate = (r) => {
+    audio.playbackRate = r;
+    $("speed").textContent = `${r}×`;
+    save();
+  };
+  const stepRate = (d) => setRate(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(audio.playbackRate) + d))]);
+
+  const save = () => localStorage.setItem(store, JSON.stringify({ t: audio.currentTime, rate: audio.playbackRate }));
+  const toggle = () => (audio.paused ? audio.play() : audio.pause());
+
+  audio.addEventListener("loadedmetadata", () => {
+    if (saved.t) audio.currentTime = saved.t;
+    $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+    highlight(indexAt(audio.currentTime));
+  });
+  audio.addEventListener("timeupdate", () => {
+    highlight(indexAt(audio.currentTime));
+    $("seek").value = (audio.currentTime / audio.duration) * 1000 || 0;
+    $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration || 0)}`;
+  });
+  audio.addEventListener("play", () => ($("play").textContent = "⏸"));
+  audio.addEventListener("pause", () => {
+    $("play").textContent = "▶";
+    save();
+  });
+  setInterval(() => audio.paused || save(), 5000);
+
+  $("play").onclick = toggle;
+  $("prev").onclick = () => jump(current >= 0 && audio.currentTime - cues[current].start > 2 ? current : current - 1);
+  $("next").onclick = () => jump(current + 1);
+  $("speed").onclick = () => setRate(SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length]);
+  $("follow").onclick = () => setFollow(true);
+  $("seek").oninput = (e) => {
+    audio.currentTime = (e.target.value / 1000) * audio.duration;
+    setFollow(true);
+  };
+  setRate(audio.playbackRate);
+
+  // Reading ahead by hand stops the auto-scroll until Follow (or a jump) brings it back.
+  for (const ev of ["wheel", "touchmove"]) addEventListener(ev, () => follow && setFollow(false), { passive: true });
+
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-wt]");
+    if (!el || e.target.closest("a") || getSelection().toString()) return;
+    jump(blocks.indexOf(el));
+    audio.play();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.("input,textarea,[contenteditable]")) return;
+    const keys = {
+      " ": toggle,
+      k: toggle,
+      ArrowLeft: () => $("prev").click(),
+      ArrowRight: () => $("next").click(),
+      "[": () => stepRate(-1),
+      "]": () => stepRate(1),
+      f: () => setFollow(true),
+    };
+    if (keys[e.key]) {
+      e.preventDefault();
+      keys[e.key]();
+    }
+  });
+})();
