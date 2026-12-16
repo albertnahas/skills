@@ -30,6 +30,7 @@
         box-shadow:0 8px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); user-select:none; }
       button { all:unset; cursor:pointer; padding:6px 9px; border-radius:999px; font-size:14px; }
       button:hover { background:rgba(255,255,255,.12); }
+      #back, #fwd { font-size:12px; font-variant-numeric:tabular-nums; }
       #play { font-size:18px; width:22px; text-align:center; }
       #follow { font-size:12px; background:#ffc400; color:#000; display:none; }
       input { width:180px; accent-color:#ffc400; cursor:pointer; }
@@ -37,7 +38,9 @@
     </style>
     <div class="bar">
       <button id="prev" title="Previous paragraph (←)">⏮</button>
+      <button id="back" title="Back 15 seconds (j)">↺15</button>
       <button id="play" title="Play / pause (space)">▶</button>
+      <button id="fwd" title="Forward 15 seconds (l)">15↻</button>
       <button id="next" title="Next paragraph (→)">⏭</button>
       <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
       <span class="t" id="time">0:00 / 0:00</span>
@@ -88,6 +91,7 @@
     setFollow(true);
   };
   const jump = (i) => seek(cues[Math.max(0, Math.min(cues.length - 1, i))].start);
+  const skip = (d) => seek(Math.max(0, Math.min(audio.duration, audio.currentTime + d)));
 
   const setRate = (r) => {
     audio.playbackRate = r;
@@ -119,6 +123,8 @@
   $("play").onclick = toggle;
   $("prev").onclick = () => jump(current >= 0 && audio.currentTime - cues[current].start > 2 ? current : current - 1);
   $("next").onclick = () => jump(current + 1);
+  $("back").onclick = () => skip(-15);
+  $("fwd").onclick = () => skip(15);
   $("speed").onclick = () => setRate(SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length]);
   $("follow").onclick = () => setFollow(true);
   $("seek").oninput = (e) => seek((e.target.value / 1000) * audio.duration);
@@ -141,6 +147,8 @@
       k: toggle,
       ArrowLeft: () => $("prev").click(),
       ArrowRight: () => $("next").click(),
+      j: () => skip(-15),
+      l: () => skip(15),
       "[": () => stepRate(-1),
       "]": () => stepRate(1),
       f: () => setFollow(true),

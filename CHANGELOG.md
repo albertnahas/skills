@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 (2026-12-16)
+
+- `article-walkthrough`: back and forward 15-second buttons beside play, also on `j` and `l`.
+
 ## 0.2.6 (2026-12-16)
 
 - `article-walkthrough`: auto-scroll always lands on the narrated paragraph. A jump scrolls once, to the new paragraph, retargeting any scroll still in flight; far jumps land instantly.
