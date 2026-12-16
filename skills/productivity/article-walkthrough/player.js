@@ -1,7 +1,6 @@
 // Narration player injected into the captured page. Data: #wt-data {title, url, cues:[{id,start,end}]}.
 (() => {
   const { url, cues } = JSON.parse(document.getElementById("wt-data").textContent);
-  const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5];
   const store = `walkthrough:${url}`;
   const saved = JSON.parse(localStorage.getItem(store) || "{}");
   const audio = new Audio("audio.mp3");
@@ -31,6 +30,7 @@
       button { all:unset; cursor:pointer; padding:6px 9px; border-radius:999px; font-size:14px; }
       button:hover { background:rgba(255,255,255,.12); }
       #back, #fwd { font-size:12px; font-variant-numeric:tabular-nums; }
+      #speed { font-size:12px; font-variant-numeric:tabular-nums; min-width:30px; text-align:center; }
       #play { font-size:18px; width:22px; text-align:center; }
       #follow { font-size:12px; background:#ffc400; color:#000; display:none; }
       input { width:180px; accent-color:#ffc400; cursor:pointer; }
@@ -44,7 +44,9 @@
       <button id="next" title="Next paragraph (→)">⏭</button>
       <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
       <span class="t" id="time">0:00 / 0:00</span>
-      <button id="speed" title="Speed ([ and ])">1×</button>
+      <button id="slower" title="Slower ([)">−</button>
+      <button id="speed" title="Back to 1×">1×</button>
+      <button id="faster" title="Faster (])">+</button>
       <button id="follow" title="Scroll back to the narration (f)">Follow</button>
     </div>`;
   document.body.append(host);
@@ -94,11 +96,12 @@
   const skip = (d) => seek(Math.max(0, Math.min(audio.duration, audio.currentTime + d)));
 
   const setRate = (r) => {
+    r = Math.round(Math.max(0.5, Math.min(3, r)) * 10) / 10;
     audio.playbackRate = r;
     $("speed").textContent = `${r}×`;
     save();
   };
-  const stepRate = (d) => setRate(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(audio.playbackRate) + d))]);
+  const stepRate = (d) => setRate(audio.playbackRate + d);
 
   const save = () => localStorage.setItem(store, JSON.stringify({ t: audio.currentTime, rate: audio.playbackRate }));
   const toggle = () => (audio.paused ? audio.play() : audio.pause());
@@ -125,7 +128,9 @@
   $("next").onclick = () => jump(current + 1);
   $("back").onclick = () => skip(-15);
   $("fwd").onclick = () => skip(15);
-  $("speed").onclick = () => setRate(SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length]);
+  $("slower").onclick = () => stepRate(-0.1);
+  $("faster").onclick = () => stepRate(0.1);
+  $("speed").onclick = () => setRate(1);
   $("follow").onclick = () => setFollow(true);
   $("seek").oninput = (e) => seek((e.target.value / 1000) * audio.duration);
   setRate(audio.playbackRate);
@@ -149,8 +154,8 @@
       ArrowRight: () => $("next").click(),
       j: () => skip(-15),
       l: () => skip(15),
-      "[": () => stepRate(-1),
-      "]": () => stepRate(1),
+      "[": () => stepRate(-0.1),
+      "]": () => stepRate(0.1),
       f: () => setFollow(true),
     };
     if (keys[e.key]) {
