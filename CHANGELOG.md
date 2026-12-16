@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.8 (2026-12-16)
+
+- `article-walkthrough`: second voice. Each article gets a coin toss between Kokoro `af_heart` (female) and Qwen3-TTS `aiden` (male, on Apple Silicon via mlx-audio); `--voice` picks one. A bare link is no longer a trigger: the skill runs only when a walkthrough is asked for.
+- `article-walkthrough`: speed is now `−` and `+` beside the rate, 0.1 per step from 0.5× to 3× (also `[` and `]`); clicking the rate resets it to 1×.
+
 ## 0.2.7 (2026-12-16)
 
 - `article-walkthrough`: back and forward 15-second buttons beside play, also on `j` and `l`.

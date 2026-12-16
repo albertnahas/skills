@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Article URL -> the page in its own style, narrated by Kokoro, with synced highlight and auto-scroll.
-// Usage: walkthrough.mjs <url> [--voice af_heart] [--out ~/Walkthroughs] [--force] [--no-open]
+// Usage: walkthrough.mjs <url> [--voice af_heart|aiden] [--out ~/Walkthroughs] [--force] [--no-open]
+// Voice: Kokoro af_heart (female) or Qwen3-TTS Aiden (male), a coin toss unless --voice picks one.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -15,12 +16,15 @@ const opt = (name, fallback) => {
 };
 const url = args.find((a) => /^https?:\/\//.test(a));
 if (!url) {
-  console.error("usage: walkthrough.mjs <url> [--voice af_heart] [--out dir] [--force] [--no-open]");
+  console.error("usage: walkthrough.mjs <url> [--voice af_heart|aiden] [--out dir] [--force] [--no-open]");
   process.exit(2);
 }
-const voice = opt("voice", "af_heart");
+const voice = opt("voice", Math.random() < 0.5 ? "af_heart" : "aiden").toLowerCase();
 const root = opt("out", join(homedir(), "Walkthroughs")).replace(/^~/, homedir());
-const python = process.env.HYPERFRAMES_PYTHON || join(homedir(), ".cache/hyperframes/venv/bin/python");
+const python =
+  voice === "aiden"
+    ? process.env.MLX_AUDIO_PYTHON || join(homedir(), ".cache/mlx-audio-venv/bin/python")
+    : process.env.HYPERFRAMES_PYTHON || join(homedir(), ".cache/hyperframes/venv/bin/python");
 
 if (!existsSync(join(HERE, "node_modules"))) {
   execFileSync("npm", ["install", "--no-audit", "--no-fund", "--silent"], { cwd: HERE, stdio: "inherit" });
@@ -58,21 +62,21 @@ if (existsSync(index) && !args.includes("--force")) {
   writeFileSync(join(out, "segments.json"), JSON.stringify(segments, null, 1));
   step(`${segments.length} blocks, ${segments.reduce((n, s) => n + s.text.split(/\s+/).length, 0)} words`);
 
-  // 3. Narrate every block with Kokoro in one process; cues come from exact sample counts.
-  step(`synthesizing with Kokoro (${voice})`);
-  const synth = spawnSync(python, [join(HERE, "synth.py"), join(out, "segments.json"), join(out, "audio.wav"), voice], {
-    stdio: ["ignore", "pipe", "inherit"],
+  // 3. Narrate every block; cues come from exact sample counts.
+  step(`narrating with ${voice === "aiden" ? "Qwen3-TTS" : "Kokoro"} (${voice})`);
+  const synth = spawnSync(python, [join(HERE, "synth.py"), join(out, "segments.json"), join(out, "audio.pcm"), join(out, "cues.json"), voice], {
+    stdio: ["ignore", 2, "inherit"], // model libraries print to stdout; keep ours for the result path
   });
   if (synth.status !== 0) throw new Error("synthesis failed");
-  const cues = JSON.parse(synth.stdout.toString());
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(out, "audio.wav"), "-ac", "1", "-b:a", "64k", join(out, "audio.mp3")]);
+  const cues = JSON.parse(readFileSync(join(out, "cues.json"), "utf8"));
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "f32le", "-ar", "24000", "-ac", "1", "-i", join(out, "audio.pcm"), "-b:a", "64k", join(out, "audio.mp3")]);
 
   // 4. Inject the player.
   const player =
     `<script id="wt-data" type="application/json">${JSON.stringify({ title, url, cues }).replace(/</g, "\\u003c")}</script>\n` +
     `<script>${readFileSync(join(HERE, "player.js"), "utf8")}</script>`;
   writeFileSync(index, tagged.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${player}</body>`));
-  execFileSync("rm", ["-f", raw, join(out, "audio.wav")]);
+  execFileSync("rm", ["-f", raw, join(out, "audio.pcm"), join(out, "cues.json")]);
   step(`done: ${index}`);
 }
 
