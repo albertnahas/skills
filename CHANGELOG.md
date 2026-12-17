@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9 (2026-12-17)
+
+- `article-walkthrough`: voices come from `voices.json` (id, label, engine, voice, model, active), so a new voice is one entry. The female Kokoro voice is the default; the male Qwen3-TTS voice is narrated on request (`--voice male`), in parallel, and added to an existing page without a rebuild. The player switches voices at the same spot (`v`), and ◎ always scrolls back to the narration (`f`).
+
 ## 0.2.8 (2026-12-16)
 
 - `article-walkthrough`: second voice. Each article gets a coin toss between Kokoro `af_heart` (female) and Qwen3-TTS `aiden` (male, on Apple Silicon via mlx-audio); `--voice` picks one. A bare link is no longer a trigger: the skill runs only when a walkthrough is asked for.

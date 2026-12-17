@@ -1,0 +1,17 @@
+{
+  "engines": {
+    "kokoro": { "python": "~/.cache/hyperframes/venv/bin/python", "pythonEnv": "HYPERFRAMES_PYTHON" },
+    "qwen3": { "python": "~/.cache/mlx-audio-venv/bin/python", "pythonEnv": "MLX_AUDIO_PYTHON" }
+  },
+  "voices": [
+    { "id": "female", "label": "Female", "engine": "kokoro", "voice": "af_heart", "active": true },
+    {
+      "id": "male",
+      "label": "Male",
+      "engine": "qwen3",
+      "voice": "Aiden",
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit",
+      "active": false
+    }
+  ]
+}
