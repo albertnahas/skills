@@ -62,7 +62,7 @@ if (fresh) {
   // 1. Capture the rendered page as one self-contained file (styles, fonts, images inlined).
   const raw = join(out, "page.html");
   step("capturing page");
-  execFileSync(join(HERE, "node_modules/.bin/single-file"), [url, raw, "--browser-wait-until-delay", "1500"], { stdio: "inherit" });
+  execFileSync(join(HERE, "node_modules/.bin/single-file"), [url, raw, "--browser-wait-until-delay", "1500", "--filename-conflict-action", "overwrite"], { stdio: "inherit" });
 
   // 2. Tag narratable blocks and collect their text.
   step("extracting article");
