@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.10 (2026-12-18)
+
+- New `intent-first-ticket` skill: tickets state the goal, outcome-level acceptance criteria, constraints and out of scope; investigation findings (paths, commands, code) go in a separate context section. Points to the team's autopilot guidance skill when one is installed.
+
 ## 0.2.9 (2026-12-17)
 
 - `article-walkthrough`: voices come from `voices.json` (id, label, engine, voice, model, active), so a new voice is one entry. The female Kokoro voice is the default; the male Qwen3-TTS voice is narrated on request (`--voice male`), in parallel, and added to an existing page without a rebuild. The player switches voices at the same spot (`v`), and ◎ always scrolls back to the narration (`f`).

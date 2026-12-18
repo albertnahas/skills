@@ -44,6 +44,7 @@ Running Claude Code sessions well: what they wait on, what they cost, how to get
 
 - **[fresh-eye](./skills/engineering/fresh-eye/)** (model-invoked): Before a diagnosis or root cause is reported as fact, an independent subagent tries to break it. It sees only the raw evidence, answers blind first, then rules on the claim: confirmed, refuted or can't tell, with evidence and the best alternative.
 - **[mob-review](./skills/engineering/mob-review/)** (model-invoked): A spoken pull request walkthrough in your own browser. It reviews the diff, runs the tests and checks the other side of the contract first, then jumps file by file, highlights the lines that matter and narrates each stop out loud.
+- **[intent-first-ticket](./skills/engineering/intent-first-ticket/)** (model-invoked): Keep tickets about outcomes, not implementation. Acceptance criteria say what should be true; your own findings go in a separate context section, so the implementer can verify them or do better. Exceptions for scope, contracts and safety.
 - **[eval-rubric](./skills/engineering/eval-rubric/)** (model-invoked) and **`/eval-loop`** (user-invoked): Generate, score against a rubric, improve, repeat until the work clears a threshold.
 
 ### Productivity
