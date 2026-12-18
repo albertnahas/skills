@@ -29,9 +29,10 @@ adds the split below.
 4. **Out of scope.** What this ticket deliberately leaves alone.
 5. **Investigation (context, not instructions).** What you found: root cause, the files involved,
    evidence, options you ruled out and why. Label it so the implementer may verify it, use it or
-   do better. Attach bulky material that is highly relevant (a local diff, logs, query results) to
-   the ticket instead of pasting it, and name each attachment here with one line on what it shows.
-   Never attach secrets or personal data.
+   do better. Only when a piece of bulky material is highly relevant and precise (a local diff that
+   already solves it, the one log that proves the cause), attach it instead of pasting it, and name
+   it here with one line on what it shows. Most tickets need no attachment. Never attach secrets
+   or personal data.
 
 ## The rule
 
